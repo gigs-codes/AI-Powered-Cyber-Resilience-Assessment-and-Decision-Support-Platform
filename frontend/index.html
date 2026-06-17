@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Aegis &mdash; Cyber Resilience Assessment Platform</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+
+<div class="bg-grid" aria-hidden="true"></div>
+
+<header class="topbar">
+  <div class="brand">
+    <svg class="brand-mark" viewBox="0 0 40 40" aria-hidden="true">
+      <polygon points="20,2 36,10 36,26 20,38 4,26 4,10" fill="none" stroke="currentColor" stroke-width="2"/>
+      <polygon points="20,10 29,15 29,24 20,30 11,24 11,15" fill="currentColor" opacity="0.85"/>
+    </svg>
+    <span class="brand-name">Aegis</span>
+    <span class="brand-tag">Cyber Resilience Platform</span>
+  </div>
+  <div class="org-pill" id="orgPill" hidden>
+    <span class="dot"></span>
+    <span id="orgPillName">&mdash;</span>
+    <button class="link-btn" id="switchOrgBtn">switch</button>
+  </div>
+</header>
+
+<main id="app">
+
+  <!-- ============ VIEW: ORG SETUP ============ -->
+  <section class="view" id="view-setup">
+    <div class="hero">
+      <p class="eyebrow">01 &mdash; Workspace</p>
+      <h1>Know your resilience posture.<br>Prioritize what matters.</h1>
+      <p class="hero-sub">A guided self-assessment that scores your organization across six resilience domains, then generates a decision-tree&ndash;driven remediation plan and compliance report &mdash; built for lean SME teams without a dedicated security department.</p>
+    </div>
+
+    <form class="card form-card" id="orgForm">
+      <h2>Set up your workspace</h2>
+      <p class="muted">Use the same organization name to collaborate with teammates and track resilience over time.</p>
+
+      <label class="field">
+        <span>Organization name</span>
+        <input type="text" id="orgName" placeholder="e.g. Northwind Logistics" required>
+      </label>
+
+      <div class="field-row">
+        <label class="field">
+          <span>Sector</span>
+          <select id="orgSector">
+            <option value="general">General / Other</option>
+            <option value="finance">Finance / Banking</option>
+            <option value="healthcare">Healthcare</option>
+            <option value="retail">Retail / E-commerce</option>
+            <option value="manufacturing">Manufacturing</option>
+            <option value="technology">Technology / SaaS</option>
+            <option value="public">Public Sector</option>
+          </select>
+        </label>
+        <label class="field">
+          <span>Organization size</span>
+          <select id="orgSize">
+            <option value="micro">Micro (1&ndash;9 employees)</option>
+            <option value="small" selected>Small (10&ndash;49)</option>
+            <option value="medium">Medium (50&ndash;249)</option>
+            <option value="large">Large (250+)</option>
+          </select>
+        </label>
+      </div>
+
+      <button type="submit" class="btn btn-primary btn-block">Enter workspace &rarr;</button>
+    </form>
+  </section>
+
+  <!-- ============ VIEW: DASHBOARD (landing after org chosen) ============ -->
+  <section class="view" id="view-dashboard" hidden>
+    <div class="view-head">
+      <div>
+        <p class="eyebrow">02 &mdash; Workspace overview</p>
+        <h1 id="dashOrgName">Organization</h1>
+      </div>
+      <button class="btn btn-primary" id="newAssessmentBtn">+ New self-assessment</button>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <h2>Resilience trend</h2>
+        <p class="muted" id="historyEmpty">No assessments yet &mdash; run your first self-assessment to start tracking trend lines.</p>
+        <canvas id="historyChart" height="180" hidden></canvas>
+      </div>
+      <div class="card">
+        <h2>Assessment history</h2>
+        <table class="data-table" id="historyTable">
+          <thead><tr><th>Date</th><th>Score</th><th>Maturity</th><th></th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ VIEW: ASSESSMENT WIZARD ============ -->
+  <section class="view" id="view-wizard" hidden>
+    <div class="wizard-head">
+      <p class="eyebrow" id="wizardDomainEyebrow">Domain 1 of 6</p>
+      <h1 id="wizardDomainName">Identify</h1>
+      <p class="muted" id="wizardDomainDesc"></p>
+    </div>
+
+    <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+
+    <div class="card questions-card" id="questionsCard"></div>
+
+    <div class="wizard-nav">
+      <button class="btn btn-ghost" id="wizardBackBtn">&larr; Back</button>
+      <button class="btn btn-primary" id="wizardNextBtn">Next &rarr;</button>
+    </div>
+  </section>
+
+  <!-- ============ VIEW: RESULTS ============ -->
+  <section class="view" id="view-results" hidden>
+    <div class="view-head">
+      <div>
+        <p class="eyebrow">03 &mdash; Results</p>
+        <h1>Assessment results</h1>
+      </div>
+      <div class="result-actions">
+        <button class="btn btn-ghost" id="viewHistoryBtn">View workspace</button>
+        <button class="btn btn-primary" id="exportReportBtn">Export full report &rarr;</button>
+      </div>
+    </div>
+
+    <div class="grid-2 results-top">
+      <div class="card center-card">
+        <canvas id="radarChart" height="280"></canvas>
+      </div>
+      <div class="card">
+        <p class="muted">Overall maturity</p>
+        <div class="score-display">
+          <span class="score-number" id="overallScore">0</span>
+          <span class="score-max">/100</span>
+        </div>
+        <div class="level-badge" id="levelBadge">Level &mdash;</div>
+        <p class="muted" id="levelDesc"></p>
+        <div class="domain-bars" id="domainBars"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Prioritized recommendations</h2>
+      <p class="muted">Generated by the decision-tree engine from your domain scores, cross-domain risk patterns, and organization profile.</p>
+      <div id="recommendationsList" class="rec-list"></div>
+    </div>
+
+    <div class="card">
+      <h2>Compliance monitoring</h2>
+      <p class="muted">Mapped against common ISO/IEC 27001 control families.</p>
+      <table class="data-table" id="complianceTable">
+        <thead><tr><th>Domain</th><th>Control family</th><th>Score</th><th>Status</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </section>
+
+</main>
+
+<footer class="footer">Aegis Cyber Resilience Platform &mdash; prototype decision-support tool. Not a substitute for a certified audit.</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.4/chart.umd.min.js"></script>
+<script src="/js/app.js"></script>
+</body>
+</html>
